@@ -114,6 +114,8 @@ function eventHead(ev) {
 }
 
 function render() {
+  // Host sees one list only (no duplicate friends list below).
+  $("friendsMain").hidden = !!hostPin;
   // Friends: upcoming only, soonest first.
   const upcoming = events.filter((e) => !isPast(e));
   $("events").innerHTML = upcoming.length
