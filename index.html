@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agripino invited you — Get-Together RSVP</title>
+<meta name="description" content="Agripino invited you. Safe link from Agripino — no download, no password. Tap Yes, Maybe, or No.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Agripino invited you</h1>
+    <p class="safe">Safe link from Agripino — no download, no password.</p>
+  </div>
+  <button id="hostBtn" class="host-btn" type="button">I’m the host</button>
+</header>
+
+<div id="notice" class="notice" hidden></div>
+<div id="postedBox" class="posted" hidden></div>
+
+<section id="pinBox" class="card pin-box" hidden>
+  <h2>Host PIN</h2>
+  <label for="pinInput">Type your PIN</label>
+  <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+  <button id="unlockBtn" class="big-btn green" type="button">Unlock host controls</button>
+  <button id="cancelPinBtn" class="big-btn plain" type="button">Cancel</button>
+  <p id="pinMsg" class="msg" role="status"></p>
+</section>
+
+<section id="hostPanel" hidden>
+  <div class="host-head card">
+    <h2>Your get-togethers</h2>
+    <p>Host controls are on. You see everything here.</p>
+    <button id="newBtn" class="big-btn green" type="button">+ New get-together</button>
+    <button id="lockBtn" class="big-btn plain" type="button">Lock</button>
+  </div>
+
+  <form id="eventForm" class="card" hidden>
+    <h2 id="formTitle">New get-together</h2>
+    <label>What is it?
+      <input id="fTitle" required maxlength="120" placeholder="Coffee at Starbucks">
+    </label>
+    <label>Day
+      <input id="fDate" type="date" required>
+    </label>
+    <label>Time (can leave blank)
+      <input id="fTime" type="time">
+    </label>
+    <label>Place
+      <input id="fPlace" maxlength="160" placeholder="Starbucks">
+    </label>
+    <label>Note (can leave blank)
+      <textarea id="fNote" rows="2" maxlength="300" placeholder="See you there"></textarea>
+    </label>
+    <button class="big-btn green" type="submit" id="saveEventBtn">Post get-together</button>
+    <button class="big-btn plain" type="button" id="cancelFormBtn">Cancel</button>
+    <p id="formMsg" class="msg" role="status"></p>
+  </form>
+
+  <div id="hostEvents"></div>
+</section>
+
+<main>
+  <h2 class="section-title" id="friendsTitle">Upcoming get-togethers</h2>
+  <div id="events"><p class="card">Loading…</p></div>
+</main>
+
+<footer>
+  <p>Tap your name in, hit Yes, Maybe, or No. That’s it.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
