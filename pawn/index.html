@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buying Jewelry at Pawn Shop - Dont Get Robbed</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#17110b;color:#fff}
+.wrap{max-width:720px;margin:auto;padding:16px}h1{font-size:30px;line-height:1.1}
+.badge{display:inline-block;padding:10px 18px;border-radius:999px;font-weight:900;font-size:20px;background:#c62828}
+.badge.live{background:#1b8a3a}.top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+button{font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:2px solid #6b583d;background:#2b2116;color:#fff;cursor:pointer}
+button.sel{background:#ffb020;color:#111;border-color:#ffb020}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{background:#241a10;border:1px solid #4a3822;border-radius:18px;padding:16px;margin:14px 0}
+.prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}.price{font-size:26px;font-weight:900}
+label{font-size:18px;font-weight:700}input{width:100%;font-size:24px;padding:14px;border-radius:12px;border:2px solid #6b583d;background:#111;color:#fff;margin:6px 0 12px}
+.answer{position:sticky;bottom:0;background:#0d0a07;padding:14px;border-top:3px solid #ffb020;font-size:26px;font-weight:900;text-align:center}
+.verdict{font-size:30px;padding:14px;border-radius:14px;text-align:center;font-weight:900}.green{background:#1b8a3a}.yellow{background:#c99700;color:#111}.red{background:#c62828}
+.small{color:#d8c7ad;font-size:15px}h2{margin:8px 0}
+</style></head><body><div class="wrap">
+<div class="top"><span id="badge" class="badge">● NOT LIVE</span><span><button id="en">English</button> <button id="es">Español</button></span></div>
+<h1 id="title">Buying Jewelry at Pawn Shop<br>Dont Get Robbed</h1>
+<div class="card"><div class="prices">
+<div>Gold<div class="price" id="pGold">—</div><span data-i="peroz">per oz</span></div>
+<div>Silver<div class="price" id="pSilver">—</div><span data-i="peroz">per oz</span></div>
+<div>Platinum<div class="price" id="pPlat">—</div><span data-i="peroz">per oz</span></div></div>
+<p class="small" id="feed">Checking prices…</p>
+<button id="refresh" style="width:100%">↻ <span data-i="refresh">Refresh prices</span></button>
+<label data-i="spot">Spot price, $ per oz (you can type it)</label><input id="spot" type="number" step="0.01">
+</div>
+<div class="card"><h2 data-i="metal">1. What metal is it?</h2><p>Gold</p><div class="grid" id="goldBtns"></div>
+<p>Silver</p><div class="grid2" id="silverBtns"></div><p>Platinum</p><div class="grid2" id="platBtns"></div></div>
+<div class="card"><h2 data-i="grams">2. Grams and shop price</h2>
+<label>Grams</label><input id="grams" type="number" step="0.1" placeholder="0">
+<label data-i="asking">Shop asking price $</label><input id="asking" type="number" step="0.01" placeholder="0">
+<label data-i="tax">Tax %</label><input id="tax" type="number" step="0.01" value="8.25">
+<p class="small" data-i="weigh">Weigh it. Do not guess.</p></div>
+<div class="card"><h2 data-i="check">3. Check the piece</h2><div id="checks"></div></div>
+<div class="card" id="result"></div>
+<div class="card small" data-i="warn">Before you pay: photo the tag and piece. Ask return deadline and clerk name. Solid plain only. Receipt may not say solid, karat, or grams.</div>
+</div><div class="answer" id="answer"></div>
+<script>
+const T={en:{peroz:"per oz",refresh:"Refresh prices",spot:"Spot price, $ per oz (you can type it)",metal:"1. What metal is it?",grams:"2. Grams and shop price",asking:"Shop asking price $",tax:"Tax %",weigh:"Weigh it. Do not guess.",check:"3. Check the piece",warn:"Before you pay: photo the tag and piece. Ask return deadline and clerk name. Solid plain only. Receipt may not say solid, karat, or grams.",hollow:"Hollow?",stones:"Stones?",plated:"Plated / laminado?",yes:"YES",no:"NO",melt:"Metal inside worth",shop:"Shop total with tax",over:"Over by",under:"Under by",good:"GOOD DEAL",ok:"OK — NEGOTIATE",walk:"TOO HIGH — WALK",skip:"SKIP IT",pay:"Pay up to",out:"out the door. Offer",enter:"Enter grams and shop price",live:"LIVE",notlive:"NOT LIVE",checked:"Checked"},
+es:{peroz:"por onza",refresh:"Actualizar precios",spot:"Precio spot, $ por onza (puede escribirlo)",metal:"1. ¿Qué metal es?",grams:"2. Gramos y precio de la tienda",asking:"Precio que pide la tienda $",tax:"Impuesto %",weigh:"Péselo. No adivine.",check:"3. Revise la pieza",warn:"Antes de pagar: foto de la etiqueta y la pieza. Pregunte fecha límite de devolución y nombre del empleado. Solo sólido y sencillo. El recibo puede no decir sólido, quilates o gramos.",hollow:"¿Hueco?",stones:"¿Piedras?",plated:"¿Chapeado / laminado?",yes:"SÍ",no:"NO",melt:"Valor del metal",shop:"Total con impuesto",over:"De más por",under:"Debajo por",good:"BUEN PRECIO",ok:"OK — NEGOCIE",walk:"MUY CARO — VÁYASE",skip:"NO LO COMPRE",pay:"Pague hasta",out:"total. Ofrezca",enter:"Escriba gramos y precio",live:"EN VIVO",notlive:"NO EN VIVO",checked:"Revisado"}};
+let lang="en",prices={gold:null,silver:null,plat:null},checkedAt=0,source="";
+const kinds={
+"10k":{metal:"gold",purity:.4167,offer:6.50,ceil:11.50},"14k":{metal:"gold",purity:.5833,offer:7.10,ceil:14.10},
+"18k":{metal:"gold",purity:.75,offer:7.50,ceil:15},"24k":{metal:"gold",purity:.999,offer:8,ceil:16},
+".925":{metal:"silver",purity:.925,offer:.43,ceil:.83},".999":{metal:"silver",purity:.999,offer:.48,ceil:.88},
+"900":{metal:"plat",purity:.900,offer:4,ceil:8},"950":{metal:"plat",purity:.950,offer:4,ceil:8}};
+let kind="14k",checks={hollow:false,stones:false,plated:false};
+const $=id=>document.getElementById(id),money=n=>"$"+Math.round(n).toLocaleString();
+function buttons(id,names){$(id).innerHTML=names.map(n=>`<button data-kind="${n}" class="${n===kind?'sel':''}">${n}</button>`).join("")}
+function renderChecks(){$("checks").innerHTML=["hollow","stones","plated"].map(c=>`<p><b>${T[lang][c]}</b></p><div class="grid2"><button data-check="${c}" data-v="1" class="${checks[c]?'sel':''}">${T[lang].yes}</button><button data-check="${c}" data-v="0" class="${!checks[c]?'sel':''}">${T[lang].no}</button></div>`).join("")}
+function calc(){
+ buttons("goldBtns",["10k","14k","18k","24k"]);buttons("silverBtns",[".925",".999"]);buttons("platBtns",["900","950"]);renderChecks();
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[lang][e.dataset.i]);
+ const k=kinds[kind],spot=parseFloat($("spot").value)||prices[k.metal]||0,g=parseFloat($("grams").value)||0,ask=parseFloat($("asking").value)||0,tax=parseFloat($("tax").value)||0;
+ const live=checkedAt&&Date.now()-checkedAt<600000;
+ $("badge").textContent="● "+(live?T[lang].live:T[lang].notlive);$("badge").className="badge"+(live?" live":"");
+ $("pGold").textContent=prices.gold?money(prices.gold):"—";$("pSilver").textContent=prices.silver?"$"+prices.silver.toFixed(2):"—";$("pPlat").textContent=prices.plat?money(prices.plat):"—";
+ if(checkedAt)$("feed").textContent=`${T[lang].checked} ${new Date(checkedAt).toLocaleTimeString()} · ${source}`;
+ if(checks.hollow||checks.stones||checks.plated){$("result").innerHTML=`<div class="verdict red">${T[lang].skip}</div>`;$("answer").textContent=T[lang].skip;return}
+ if(!spot||!g||!ask){$("result").innerHTML=`<p>${T[lang].enter}</p>`;$("answer").textContent=T[lang].enter;return}
+ const meltG=spot/31.1035*k.purity,melt=meltG*g,offer=(meltG+k.offer)*g,ceil=(meltG+k.ceil)*g,shop=ask*(1+tax/100);
+ let v=shop<=offer?["good","green"]:shop<=ceil?["ok","yellow"]:["walk","red"];
+ $("result").innerHTML=`<div class="verdict ${v[1]}">${T[lang][v[0]]}</div><p>${T[lang].melt}: <b>${money(melt)}</b></p><p>${T[lang].shop}: <b>${money(shop)}</b></p><p>${shop>ceil?T[lang].over:T[lang].under}: <b>${money(Math.abs(shop-ceil))}</b></p>`;
+ $("answer").textContent=`${T[lang].pay} ${money(ceil)} ${T[lang].out} ${money(offer)}.`;
+}
+document.addEventListener("click",e=>{
+ if(e.target.dataset.kind){kind=e.target.dataset.kind;if(prices[kinds[kind].metal])$("spot").value=prices[kinds[kind].metal].toFixed(2)}
+ if(e.target.dataset.check)checks[e.target.dataset.check]=e.target.dataset.v==="1";
+ calc();
+});
+["grams","asking","tax","spot"].forEach(id=>$(id).addEventListener("input",calc));
+$("en").onclick=()=>{lang="en";calc()};$("es").onclick=()=>{lang="es";calc()};
+async function goldApi(sym){const r=await fetch("https://api.gold-api.com/price/"+sym);if(!r.ok)throw 0;const d=await r.json();return d.price}
+async function coinbase(sym){const r=await fetch("https://api.coinbase.com/v2/prices/"+sym+"-USD/spot");if(!r.ok)throw 0;const d=await r.json();return parseFloat(d.data.amount)}
+async function one(sym,cb){try{return[await goldApi(sym),"gold-api.com"]}catch(e){return[await coinbase(cb),"Coinbase"]}}
+async function refresh(){
+ try{
+  const [g,s,p]=await Promise.all([one("XAU","XAU"),one("XAG","XAG"),one("XPT","XPT")]);
+  prices={gold:g[0],silver:s[0],plat:p[0]};source=[...new Set([g[1],s[1],p[1]])].join(" + ");checkedAt=Date.now();
+  $("spot").value=prices[kinds[kind].metal].toFixed(2);
+ }catch(e){$("feed").textContent="No live prices yet. Retrying…"}
+ calc();
+}
+$("refresh").onclick=refresh;calc();refresh();
+setInterval(()=>{if(!checkedAt||Date.now()-checkedAt>600000)refresh();else calc()},10000);
+setInterval(refresh,120000);
+</script></body></html>
